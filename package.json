@@ -1,0 +1,39 @@
+{
+  "name": "blame-annotate",
+  "displayName": "Annotate with Git Blame (PyCharm style)",
+  "description": "Right click, Annotate with Git Blame: authors and dates in a margin left of the code, like PyCharm. Nothing else.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "private": true,
+  "engines": {
+    "vscode": "^1.109.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {},
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test",
+    "package": "npm run check && node esbuild.mjs --production && vsce package --no-dependencies --skip-license --allow-missing-repository --out blame-annotate.vsix",
+    "install-local": "npm run package && code --install-extension blame-annotate.vsix --force",
+    "test:integration": "node esbuild.mjs && node esbuild.mjs --tests && node dist-test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/vscode": "1.109.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}
