@@ -3,6 +3,8 @@ import { type CommitInfo, isUncommitted, shortDate, shortHash } from '../core/bl
 import type { AnnotationController } from './annotationController';
 import type { Settings } from './settings';
 
+export const SHOW_COMMIT_COMMAND = 'blameAnnotate.showCommit';
+
 /**
  * VS Code has no mouse-over event for decorations. A hover provider is the closest thing: VS Code
  * asks it about the position under the mouse once the mouse has rested for `editor.hover.delay`.
@@ -20,12 +22,12 @@ export class MarginHoverProvider implements vscode.HoverProvider {
     const commit = position.character === 0 ? this.controller.commitAt(document, position.line) : undefined;
     this.controller.highlight(document, commit?.hash);
     if (!commit || !this.settings().hoverTooltip) return undefined;
-    return new vscode.Hover(tooltip(commit), new vscode.Range(position, position));
+    return new vscode.Hover(tooltip(commit, document.uri, position.line), new vscode.Range(position, position));
   }
 }
 
-/** Short hash, author, date and first line of the message, as plain text. */
-function tooltip(commit: CommitInfo): vscode.MarkdownString {
+/** Short hash, author, date and first line of the message, as plain text, plus a link to the popup. */
+function tooltip(commit: CommitInfo, uri: vscode.Uri, line: number): vscode.MarkdownString {
   const md = new vscode.MarkdownString(undefined, false);
   if (isUncommitted(commit.hash)) {
     md.appendText('Not committed');
@@ -33,5 +35,8 @@ function tooltip(commit: CommitInfo): vscode.MarkdownString {
   }
   // appendText escapes Markdown: names and messages are shown as written.
   md.appendText(`${shortHash(commit.hash)}  ${commit.author}  ${shortDate(commit)}\n${commit.summary}`);
+  const args = encodeURIComponent(JSON.stringify([uri.toString(), line]));
+  md.appendMarkdown(`\n\n[Show commit message](command:${SHOW_COMMIT_COMMAND}?${args})`);
+  md.isTrusted = { enabledCommands: [SHOW_COMMIT_COMMAND] };
   return md;
 }

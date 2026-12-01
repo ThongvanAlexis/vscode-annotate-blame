@@ -2,27 +2,37 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { GitCommandError, GitNotFoundError } from './git/gitProcess';
 import { AnnotationController } from './vscode/annotationController';
+import { CommitPopup } from './vscode/commitPopup';
 import { ContextKeys } from './vscode/contextKeys';
 import { GitLocator } from './vscode/gitLocator';
-import { MarginHoverProvider } from './vscode/marginHover';
+import { MarginClicks } from './vscode/marginClicks';
+import { MarginHoverProvider, SHOW_COMMIT_COMMAND } from './vscode/marginHover';
 import { readSettings, SECTION } from './vscode/settings';
 
 /** Returned by `activate`; used by the integration tests. */
 export interface BlameAnnotateApi {
   readonly controller: AnnotationController;
   readonly contextKeys: ContextKeys;
+  readonly popup: CommitPopup;
 }
 
 /**
  * What a command receives: nothing (command palette, keybinding), the editor's URI (editor context
- * menu) or `{ lineNumber, uri }` (line number context menu, 1-based).
+ * menu), `{ lineNumber, uri }` (line number context menu, 1-based), or `[uri string, line]` from the
+ * link in the hover (0-based).
  */
-type CommandTarget = vscode.Uri | { lineNumber?: number; uri?: vscode.Uri } | undefined;
+type CommandTarget = vscode.Uri | { lineNumber?: number; uri?: vscode.Uri } | string | undefined;
 
 function resolveEditor(target: CommandTarget): vscode.TextEditor | undefined {
   const active = vscode.window.activeTextEditor;
   const uri =
-    target instanceof vscode.Uri ? target : target?.uri instanceof vscode.Uri ? target.uri : undefined;
+    target instanceof vscode.Uri
+      ? target
+      : typeof target === 'string'
+        ? vscode.Uri.parse(target)
+        : target?.uri instanceof vscode.Uri
+          ? target.uri
+          : undefined;
   if (uri === undefined) return active;
   if (active?.document.uri.toString() === uri.toString()) return active;
   return vscode.window.visibleTextEditors.find((e) => e.document.uri.toString() === uri.toString());
@@ -35,6 +45,8 @@ export function activate(context: vscode.ExtensionContext): BlameAnnotateApi {
   const locator = new GitLocator();
   const controller = new AnnotationController(settings, log);
   const contextKeys = new ContextKeys(controller, locator);
+  const popup = new CommitPopup(controller, log);
+  const openCommit = (document: vscode.TextDocument, line: number): void => void popup.show(document, line);
 
   async function annotate(target: CommandTarget): Promise<void> {
     const editor = resolveEditor(target);
@@ -70,20 +82,30 @@ export function activate(context: vscode.ExtensionContext): BlameAnnotateApi {
     if (editor) controller.remove(editor.document);
   }
 
+  function showCommit(target: CommandTarget, line?: number): void {
+    const editor = resolveEditor(target);
+    if (!editor || !controller.isAnnotated(editor.document)) return;
+    const fromLineMenu = typeof target === 'object' && !(target instanceof vscode.Uri) ? target.lineNumber : undefined;
+    const lineNumber = line ?? (fromLineMenu !== undefined ? fromLineMenu - 1 : editor.selection.active.line);
+    openCommit(editor.document, lineNumber);
+  }
+
   context.subscriptions.push(
     output,
     controller,
     contextKeys,
+    new MarginClicks(controller, openCommit),
     vscode.languages.registerHoverProvider({ scheme: 'file' }, new MarginHoverProvider(controller, () => settings)),
     vscode.commands.registerCommand('blameAnnotate.annotate', annotate),
     vscode.commands.registerCommand('blameAnnotate.disable', disable),
+    vscode.commands.registerCommand(SHOW_COMMIT_COMMAND, showCommit),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (!event.affectsConfiguration(SECTION)) return;
       settings = readSettings();
       controller.updateSettings(settings);
     }),
   );
-  return { controller, contextKeys };
+  return { controller, contextKeys, popup };
 }
 
 export function deactivate(): void {}

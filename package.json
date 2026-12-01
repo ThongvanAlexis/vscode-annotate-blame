@@ -27,6 +27,11 @@
         "command": "blameAnnotate.disable",
         "title": "Disable Annotate",
         "category": "Git Blame"
+      },
+      {
+        "command": "blameAnnotate.showCommit",
+        "title": "Show Commit Message",
+        "category": "Git Blame"
       }
     ],
     "menus": {
@@ -37,6 +42,10 @@
         },
         {
           "command": "blameAnnotate.disable",
+          "when": "blameAnnotate.active"
+        },
+        {
+          "command": "blameAnnotate.showCommit",
           "when": "blameAnnotate.active"
         }
       ],
@@ -50,6 +59,11 @@
           "command": "blameAnnotate.disable",
           "when": "blameAnnotate.active",
           "group": "blameAnnotate@1"
+        },
+        {
+          "command": "blameAnnotate.showCommit",
+          "when": "blameAnnotate.active",
+          "group": "blameAnnotate@2"
         }
       ],
       "editor/lineNumber/context": [
@@ -62,6 +76,11 @@
           "command": "blameAnnotate.disable",
           "when": "blameAnnotate.active",
           "group": "blameAnnotate@1"
+        },
+        {
+          "command": "blameAnnotate.showCommit",
+          "when": "blameAnnotate.active",
+          "group": "blameAnnotate@2"
         }
       ]
     },
@@ -80,7 +99,7 @@
           "default": 26,
           "minimum": 4,
           "maximum": 80,
-          "description": "Width of the margin in characters, author and date included. Long names are cut with \"\u2026\"."
+          "description": "Width of the margin in characters, author and date included. Long names are cut with \"…\"."
         },
         "blameAnnotate.showDate": {
           "type": "boolean",
