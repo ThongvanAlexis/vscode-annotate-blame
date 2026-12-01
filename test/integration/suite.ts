@@ -85,7 +85,7 @@ interface Shown {
 }
 
 export async function run(): Promise<void> {
-  const extension = vscode.extensions.getExtension<BlameAnnotateApi>('local.blame-annotate');
+  const extension = vscode.extensions.getExtension<BlameAnnotateApi>('ThongvanAlexis.annotate-blame');
   assert.ok(extension, 'extension not loaded');
   const api = await extension.activate();
   const hashes = (process.env['BLAME_ANNOTATE_FIXTURE_HASHES'] ?? '').split(',');

@@ -1,124 +1,125 @@
-# Annotate with Git Blame pour VS Code
+# Annotate with Git Blame for VS Code
 
-Le « Annotate with Git Blame » de PyCharm dans VS Code, et rien d'autre : les auteurs et les dates
-dans une marge à gauche du code, la surbrillance des lignes d'un même commit au survol, et le
-message de commit dans une popup.
+PyCharm's "Annotate with Git Blame" in VS Code, and nothing else: authors and dates in a margin to
+the left of the code, highlighting of the lines from the same commit on hover, and the commit
+message in a popup.
 
-Pas de compte, pas de réseau, pas de télémétrie, pas d'IA, pas de vue latérale ni de barre d'état.
-La seule dépendance est l'extension Git intégrée à VS Code (`vscode.git`), et l'extension fonctionne
-même sans elle.
+No account, no network, no telemetry, no AI, no side view and no status bar item. The only
+dependency is VS Code's built-in Git extension (`vscode.git`), and the extension works even without
+it.
 
-## Installer
+## Install
 
-Prérequis : VS Code 1.109 ou plus récent, Git, Node.js et la commande `code` dans le PATH (VS Code
-l'installe par défaut sous Windows).
+Requirements: VS Code 1.109 or later, Git, Node.js, and the `code` command on the PATH (VS Code
+installs it by default on Windows).
 
 ```powershell
-cd vscode-blame-annotate
-npm install            # une seule fois : récupère les outils de compilation
-npm run install-local  # vérifie, compile, crée blame-annotate.vsix et l'installe dans VS Code
+cd vscode-annotate-blame
+npm install            # once: fetches the build tools
+npm run install-local  # checks, builds, creates annotate-blame.vsix and installs it in VS Code
 ```
 
-Ensuite, dans VS Code : `Ctrl+Shift+P` puis **Developer: Reload Window**, ou fermer et rouvrir VS Code.
+Then, in VS Code: `Ctrl+Shift+P` then **Developer: Reload Window**, or close and reopen VS Code.
 
-Sans ligne de commande : vue **Extensions** (`Ctrl+Shift+X`), menu `…` en haut, **Install from
-VSIX…**, puis choisir `blame-annotate.vsix` (créé par `npm run package`).
+Without the command line: **Extensions** view (`Ctrl+Shift+X`), `…` menu at the top, **Install
+from VSIX…**, then pick `annotate-blame.vsix` (created by `npm run package`).
 
-- **Mettre à jour** après une modification du code : relancer `npm run install-local`.
-- **Désinstaller** : `code --uninstall-extension local.blame-annotate`, ou bouton *Uninstall* dans
-  la vue Extensions.
+- **Update** after changing the code: run `npm run install-local` again.
+- **Uninstall**: `code --uninstall-extension ThongvanAlexis.annotate-blame`, or the *Uninstall* button in
+  the Extensions view.
 
-## Utiliser
+## Use
 
-| Action | Effet |
+| Action | Effect |
 | --- | --- |
-| Clic droit dans le code ou sur les numéros de ligne → **Annotate with Git Blame** | affiche la marge (fichier suivi par git seulement) |
-| Souris posée sur une ligne, code ou marge | surligne toutes les lignes du commit de cette ligne |
-| Souris posée sur un nom de la marge | en plus, infobulle : hash court, auteur, date, première ligne du message |
-| Clic sur un nom | surligne aussi les lignes de ce commit |
-| **Double-clic sur un nom** | popup du commit : hash court, auteur, date, puis le message complet tel qu'il a été écrit |
-| Clic droit → **Show Commit Message** | la même popup, pour la ligne cliquée (marche sur toutes les lignes) |
-| Lien **Show commit message** de l'infobulle | la même popup |
-| Clic droit → **Disable Annotate**, ou `Échap` | retire la marge, le code revient à sa place |
+| Right-click in the code or on the line numbers → **Annotate with Git Blame** | shows the margin (files tracked by git only) |
+| Mouse resting on a line, code or margin | highlights every line of that line's commit |
+| Mouse resting on a name in the margin | also shows a tooltip: short hash, author, date, first line of the message |
+| Click on a name | also highlights the lines of that commit |
+| **Double-click on a name** | commit popup: short hash, author, date, then the full message exactly as it was written |
+| Right-click → **Show Commit Message** | the same popup, for the clicked line (works on every line) |
+| **Show commit message** link in the tooltip | the same popup |
+| Right-click → **Disable Annotate**, or `Esc` | removes the margin, the code moves back into place |
 
-Les trois commandes existent aussi dans la palette (`Ctrl+Shift+P`, « Git Blame »).
+The three commands are also in the Command Palette (`Ctrl+Shift+P`, "Git Blame").
 
-- **La marge** : nom de l'auteur (coupé avec « … » s'il est trop long) et date courte `AAAA-MM-JJ`,
-  dans la couleur des numéros de ligne du thème. Elle a une largeur fixe : le code reste aligné.
-- **Lignes non commitées** (modifiées dans l'éditeur ou sur le disque) : « Not committed », en plus
-  pâle. Une ligne tapée passe tout de suite en « Not committed » ; git est réinterrogé 0,6 s après la
-  dernière frappe, à l'enregistrement et après un commit ou un checkout.
-- **La popup** a quatre boutons : **Copy Hash** (hash complet), **Copy Message**, **View Diff** (ce
-  que ce commit a changé dans ce fichier) et **Close** (`Échap` ferme aussi).
-- **Propre à chaque fichier** : annoter un fichier n'annote pas les autres. Le même fichier ouvert
-  dans deux éditeurs côte à côte est annoté dans les deux.
-- **Échap** sert d'abord à ce qu'il fait déjà dans VS Code : fermer une infobulle, une notification,
-  la recherche, l'autocomplétion, ou annuler une sélection. Il retire la marge quand il n'a rien
-  d'autre à faire.
+- **The margin**: author name (cut with "…" when too long) and short date `YYYY-MM-DD`, in the
+  theme's line number color. It has a fixed width, so the code stays aligned.
+- **Uncommitted lines** (changed in the editor or on disk): "Not committed", in a paler color. A
+  typed line switches to "Not committed" right away; git is queried again 0.6 s after the last
+  keystroke, on save, and after a commit or a checkout.
+- **The popup** has four buttons: **Copy Hash** (full hash), **Copy Message**, **View Diff** (what
+  this commit changed in this file) and **Close** (`Esc` closes it too).
+- **Per file**: annotating one file does not annotate the others. The same file open in two editors
+  side by side is annotated in both.
+- **Esc** first does what it already does in VS Code: close a tooltip, a notification, the search
+  box, the autocompletion, or cancel a selection. It removes the margin when it has nothing else to
+  do.
 
-### Réglages
+### Settings
 
-`Ctrl+,` puis chercher « Annotate with Git Blame ».
+`Ctrl+,` then search for "Annotate with Git Blame".
 
-| Réglage | Défaut | Rôle |
+| Setting | Default | Purpose |
 | --- | --- | --- |
-| `blameAnnotate.width` | `26` | largeur de la marge en caractères, auteur et date compris (4 à 80) |
-| `blameAnnotate.showDate` | `true` | afficher la date après l'auteur |
-| `blameAnnotate.labelEveryLine` | `true` | nom sur chaque ligne ; `false` : seulement sur la première ligne de chaque bloc du même commit |
-| `blameAnnotate.hoverTooltip` | `true` | infobulle au survol de la marge (la surbrillance reste sans elle) |
+| `blameAnnotate.width` | `26` | margin width in characters, author and date included (4 to 80) |
+| `blameAnnotate.showDate` | `true` | show the date after the author |
+| `blameAnnotate.labelEveryLine` | `true` | name on every line; `false`: only on the first line of each block from the same commit |
+| `blameAnnotate.hoverTooltip` | `true` | tooltip when hovering the margin (highlighting still works without it) |
 
-Les couleurs se changent dans `workbench.colorCustomizations` : `blameAnnotate.marginForeground`,
+Colors can be changed in `workbench.colorCustomizations`: `blameAnnotate.marginForeground`,
 `blameAnnotate.uncommittedForeground`, `blameAnnotate.marginBackground`,
 `blameAnnotate.highlightBackground`, `blameAnnotate.highlightOverviewRuler`.
 
-## Limites et replis choisis
+## Limitations and chosen fallbacks
 
-VS Code ne donne aux extensions **ni événement de survol, ni événement de double-clic** sur une
-décoration. Les deux ont été vérifiés dans un vrai VS Code 1.148 avant le reste (détails dans
+VS Code gives extensions **neither a hover event nor a double-click event** on a decoration. Both
+were checked in a real VS Code 1.148 before anything else was built (details in
 `docs/01-vscode-api.md`).
 
-- **Survol : fait, sur le code comme sur la marge.** Il passe par le mécanisme des infobulles, donc
-  il ne réagit qu'après le délai `editor.hover.delay` (300 ms par défaut), et seulement quand la
-  souris s'arrête sur du texte. Il n'existe pas d'événement « la souris sort » : dans le vide après
-  la fin d'une ligne, ou hors de l'éditeur, la surbrillance reste sur la dernière ligne survolée.
-  Elle s'efface quand le curseur bouge. L'infobulle apparaît aussi sur le premier caractère d'une
-  ligne de code non indentée, que VS Code ne distingue pas de la marge.
-- **Double-clic : fait, sauf sur deux sortes de lignes.** Il ne marche pas sur les **lignes vides**
-  ni sur les lignes qui **commencent par un signe** (`#`, `@`, `)`, `}`, `"""`…). VS Code ne signale
-  alors rien à l'extension. **Repli retenu** : sur toutes les lignes, clic droit → **Show Commit
-  Message**, ou le lien **Show commit message** de l'infobulle.
-- **Popup : boîte modale de VS Code.** Le message s'affiche en texte brut, retours à la ligne
-  respectés, sans interprétation Markdown. Son aspect dépend d'un réglage de VS Code qu'une extension
-  ne peut pas choisir :
-  - par défaut sous Windows (`window.dialogStyle: native`), c'est une boîte de Windows : elle ne
-    défile pas, et son texte ne se sélectionne pas à la souris. Les boutons **Copy Message** et
-    **Copy Hash** sont là pour ça ;
-  - avec `"window.dialogStyle": "custom"` dans les réglages de VS Code, la boîte prend l'aspect de
-    VS Code et les couleurs du thème, défile, et son texte se sélectionne. Ce réglage change tous les
-    dialogues de VS Code.
+- **Hover: done, on the code as well as on the margin.** It goes through the tooltip mechanism, so
+  it only reacts after the `editor.hover.delay` delay (300 ms by default), and only when the mouse
+  stops over text. There is no "mouse leaves" event: in the empty space after the end of a line, or
+  outside the editor, the highlight stays on the last hovered line. It clears when the cursor
+  moves. The tooltip also appears on the first character of a non-indented line of code, which
+  VS Code cannot tell apart from the margin.
+- **Double-click: done, except on two kinds of lines.** It does not work on **empty lines** or on
+  lines that **start with a symbol** (`#`, `@`, `)`, `}`, `"""`…). VS Code then reports nothing to
+  the extension. **Chosen fallback**: on every line, right-click → **Show Commit Message**, or the
+  **Show commit message** link in the tooltip.
+- **Popup: VS Code's modal dialog.** The message is shown as plain text, line breaks preserved, with
+  no Markdown rendering. Its look depends on a VS Code setting that an extension cannot choose:
+  - by default on Windows (`window.dialogStyle: native`), it is a Windows dialog: it does not
+    scroll, and its text cannot be selected with the mouse. The **Copy Message** and **Copy Hash**
+    buttons are there for that;
+  - with `"window.dialogStyle": "custom"` in the VS Code settings, the dialog takes VS Code's look
+    and the theme colors, scrolls, and its text can be selected. This setting changes every dialog
+    in VS Code.
 
-## Développer
+## Develop
 
 ```powershell
-npm run check             # vérification des types + tests unitaires (vitest)
-npm run test:integration  # lance une instance séparée de VS Code et la pilote à la souris
-npm run watch             # recompile à chaque modification
+npm run check             # type checking + unit tests (vitest)
+npm run test:integration  # starts a separate VS Code instance and drives it with the mouse
+npm run watch             # rebuilds on every change
 ```
 
-`F5` dans VS Code ouvre une seconde fenêtre avec l'extension chargée depuis les sources.
+`F5` in VS Code opens a second window with the extension loaded from the sources.
 
-`npm run test:integration` construit un petit dépôt git de test dans `.vscode-test\fixture repo\`,
-ouvre le VS Code installé dessus avec un profil jetable, puis envoie de vrais événements souris et
-clavier à cette fenêtre seulement (protocole DevTools : le pointeur de la machine ne bouge pas).
-Pour comparer en plus chaque ligne d'un fichier réel avec `git blame` :
+`npm run test:integration` builds a small test git repository in `.vscode-test\fixture repo\`,
+opens the installed VS Code on it with a throwaway profile, then sends real mouse and keyboard
+events to that window only (DevTools protocol: the machine's pointer does not move). To also
+compare every line of a real file with `git blame`:
 
 ```powershell
-$env:BLAME_ANNOTATE_CHECK_FILE = 'C:\projets\mon-depot\src\app.py'
+$env:BLAME_ANNOTATE_CHECK_FILE = 'C:\projects\my-repo\src\app.py'
 npm run test:integration
 ```
 
 ## Documentation
 
-- `BRIEF.md` : le cahier des charges
-- `docs/01-vscode-api.md` : ce que VS Code permet, le résultat du spike et les contournements
-- `docs/02-architecture.md` : organisation du code
+These documents are in French.
+
+- `BRIEF.md`: the requirements
+- `docs/01-vscode-api.md`: what VS Code allows, the spike results and the workarounds
+- `docs/02-architecture.md`: code organization

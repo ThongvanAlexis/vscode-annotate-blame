@@ -1,10 +1,19 @@
 {
-  "name": "blame-annotate",
+  "name": "annotate-blame",
   "displayName": "Annotate with Git Blame (PyCharm style)",
   "description": "Right click, Annotate with Git Blame: authors and dates in a margin left of the code, like PyCharm. Nothing else.",
   "version": "0.1.0",
-  "publisher": "local",
+  "publisher": "ThongvanAlexis",
   "private": true,
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ThongvanAlexis/vscode-annotate-blame.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ThongvanAlexis/vscode-annotate-blame/issues"
+  },
+  "homepage": "https://github.com/ThongvanAlexis/vscode-annotate-blame#readme",
   "engines": {
     "vscode": "^1.109.0"
   },
@@ -177,8 +186,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm run test",
-    "package": "npm run check && node esbuild.mjs --production && vsce package --no-dependencies --skip-license --allow-missing-repository --out blame-annotate.vsix",
-    "install-local": "npm run package && code --install-extension blame-annotate.vsix --force",
+    "package": "npm run check && node esbuild.mjs --production && vsce package --no-dependencies --skip-license --out annotate-blame.vsix",
+    "install-local": "npm run package && code --install-extension annotate-blame.vsix --force",
     "test:integration": "node esbuild.mjs && node esbuild.mjs --tests && node dist-test/runTest.js"
   },
   "devDependencies": {

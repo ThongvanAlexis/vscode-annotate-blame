@@ -3,9 +3,9 @@ import * as vscode from 'vscode';
 import { type CommitInfo, shortHash } from '../core/blame';
 import { fileAtCommit, type GitContext } from '../git/gitCommands';
 
-export const DIFF_SCHEME = 'blame-annotate';
+export const DIFF_SCHEME = 'annotate-blame';
 
-/** What a `blame-annotate:` document holds: a file as it was in a commit, or nothing. */
+/** What a `annotate-blame:` document holds: a file as it was in a commit, or nothing. */
 interface RevisionQuery {
   readonly gitPath: string;
   readonly repoRoot: string;
@@ -19,7 +19,7 @@ export function revisionUri(git: GitContext, hash: string, repoPath: string): vs
   return vscode.Uri.from({ scheme: DIFF_SCHEME, path: `/${repoPath}`, query: JSON.stringify(query) });
 }
 
-/** Serves `blame-annotate:` documents by asking git for the file at that commit. */
+/** Serves `annotate-blame:` documents by asking git for the file at that commit. */
 export class RevisionContentProvider implements vscode.TextDocumentContentProvider {
   async provideTextDocumentContent(uri: vscode.Uri): Promise<string> {
     const query = JSON.parse(uri.query) as RevisionQuery;

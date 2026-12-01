@@ -33,7 +33,7 @@ AnnotationController : un commit par ligne ──► marginLabels ──► déc
 | `src/vscode/blameHover.ts` | survol d'une ligne : surbrillance ; infobulle sur la marge | oui |
 | `src/vscode/marginClicks.ts` | clic et double-clic sur la marge | oui |
 | `src/vscode/commitPopup.ts` | popup modale du commit, cache des messages | oui |
-| `src/vscode/commitDiff.ts` | « View Diff » : documents `blame-annotate:` lus par `git show` | oui |
+| `src/vscode/commitDiff.ts` | « View Diff » : documents `annotate-blame:` lus par `git show` | oui |
 | `src/vscode/contextKeys.ts` | clés `blameAnnotate.canAnnotate` et `blameAnnotate.active` pour les menus et `Échap` | oui |
 | `src/vscode/settings.ts` | lecture des réglages | oui |
 | `src/extension.ts` | point d'entrée : crée les services et enregistre les commandes | oui |

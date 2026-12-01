@@ -4,3 +4,4 @@ coverage/
 *.vsix
 .vscode-test/
 dist-test/
+docs/logo.png
