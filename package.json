@@ -16,7 +16,137 @@
     "onStartupFinished"
   ],
   "main": "./dist/extension.js",
-  "contributes": {},
+  "contributes": {
+    "commands": [
+      {
+        "command": "blameAnnotate.annotate",
+        "title": "Annotate with Git Blame",
+        "category": "Git Blame"
+      },
+      {
+        "command": "blameAnnotate.disable",
+        "title": "Disable Annotate",
+        "category": "Git Blame"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "blameAnnotate.annotate",
+          "when": "blameAnnotate.canAnnotate && !blameAnnotate.active"
+        },
+        {
+          "command": "blameAnnotate.disable",
+          "when": "blameAnnotate.active"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "blameAnnotate.annotate",
+          "when": "blameAnnotate.canAnnotate && !blameAnnotate.active",
+          "group": "blameAnnotate@1"
+        },
+        {
+          "command": "blameAnnotate.disable",
+          "when": "blameAnnotate.active",
+          "group": "blameAnnotate@1"
+        }
+      ],
+      "editor/lineNumber/context": [
+        {
+          "command": "blameAnnotate.annotate",
+          "when": "blameAnnotate.canAnnotate && !blameAnnotate.active",
+          "group": "blameAnnotate@1"
+        },
+        {
+          "command": "blameAnnotate.disable",
+          "when": "blameAnnotate.active",
+          "group": "blameAnnotate@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "blameAnnotate.disable",
+        "key": "escape",
+        "when": "blameAnnotate.active && editorTextFocus && !editorHasSelection && !editorHasMultipleSelections && !editorHoverVisible && !findWidgetVisible && !suggestWidgetVisible && !parameterHintsVisible && !inlineSuggestionVisible && !inSnippetMode && !referenceSearchVisible && !renameInputVisible && !isInEmbeddedEditor && !notificationToastsVisible"
+      }
+    ],
+    "configuration": {
+      "title": "Annotate with Git Blame",
+      "properties": {
+        "blameAnnotate.width": {
+          "type": "number",
+          "default": 26,
+          "minimum": 4,
+          "maximum": 80,
+          "description": "Width of the margin in characters, author and date included. Long names are cut with \"\u2026\"."
+        },
+        "blameAnnotate.showDate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the date (YYYY-MM-DD) after the author."
+        },
+        "blameAnnotate.labelEveryLine": {
+          "type": "boolean",
+          "default": true,
+          "description": "Write the author on every line. Turn off to write it only on the first line of each run of lines from the same commit."
+        }
+      }
+    },
+    "colors": [
+      {
+        "id": "blameAnnotate.marginForeground",
+        "description": "Text of the blame margin.",
+        "defaults": {
+          "dark": "editorLineNumber.foreground",
+          "light": "editorLineNumber.foreground",
+          "highContrast": "editorLineNumber.foreground",
+          "highContrastLight": "editorLineNumber.foreground"
+        }
+      },
+      {
+        "id": "blameAnnotate.uncommittedForeground",
+        "description": "Text of the blame margin on lines that are not committed.",
+        "defaults": {
+          "dark": "disabledForeground",
+          "light": "disabledForeground",
+          "highContrast": "disabledForeground",
+          "highContrastLight": "disabledForeground"
+        }
+      },
+      {
+        "id": "blameAnnotate.marginBackground",
+        "description": "Background of the blame margin.",
+        "defaults": {
+          "dark": "#ffffff0a",
+          "light": "#0000000a",
+          "highContrast": null,
+          "highContrastLight": null
+        }
+      },
+      {
+        "id": "blameAnnotate.highlightBackground",
+        "description": "Background of the lines of the commit under the mouse.",
+        "defaults": {
+          "dark": "editor.selectionHighlightBackground",
+          "light": "editor.selectionHighlightBackground",
+          "highContrast": "editor.selectionHighlightBackground",
+          "highContrastLight": "editor.selectionHighlightBackground"
+        }
+      },
+      {
+        "id": "blameAnnotate.highlightOverviewRuler",
+        "description": "Marks in the scroll bar for the lines of the commit under the mouse.",
+        "defaults": {
+          "dark": "editorOverviewRuler.selectionHighlightForeground",
+          "light": "editorOverviewRuler.selectionHighlightForeground",
+          "highContrast": "editorOverviewRuler.selectionHighlightForeground",
+          "highContrastLight": "editorOverviewRuler.selectionHighlightForeground"
+        }
+      }
+    ]
+  },
   "scripts": {
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
