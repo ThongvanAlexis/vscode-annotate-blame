@@ -81,6 +81,7 @@ const READ_MENU = `(() => {
 interface Shown {
   readonly title: string;
   readonly message: string;
+  readonly buttons: readonly vscode.MessageItem[];
 }
 
 export async function run(): Promise<void> {
@@ -94,8 +95,8 @@ export async function run(): Promise<void> {
   const cdp = await Cdp.connect(Number(process.env['BLAME_ANNOTATE_CDP_PORT']), 'fixture repo');
   // VS Code refuses to show dialogs during extension tests: record what the popup would show.
   const shown: Shown[] = [];
-  api.popup.present = async (title, message) => {
-    shown.push({ title, message });
+  api.popup.present = async (title, message, buttons) => {
+    shown.push({ title, message, buttons });
     return undefined;
   };
   const nextPopup = async (count: number): Promise<Shown | undefined> => {
@@ -227,6 +228,12 @@ export async function run(): Promise<void> {
         assert.ok(popup.title.startsWith(hashes[0]!.slice(0, 8)), popup.title);
         assert.ok(popup.title.includes(COMMITS[0]!.author), popup.title);
         assert.ok(popup.title.includes('2024-03-01'), popup.title);
+        // Close instead of the Cancel that VS Code adds when no button closes the dialog.
+        assert.deepEqual(
+          popup.buttons.map((b) => b.title),
+          ['Copy Hash', 'Copy Message', 'View Diff', 'Close'],
+        );
+        assert.equal(popup.buttons.at(-1)?.isCloseAffordance, true);
         const selection = vscode.window.activeTextEditor!.selection;
         assert.ok(selection.isEmpty && selection.start.character === 0, 'the word selection is undone');
       },
@@ -290,9 +297,9 @@ export async function run(): Promise<void> {
       'View Diff in the popup opens the change of that commit to the file',
       async () => {
         const document = vscode.window.activeTextEditor!.document;
-        api.popup.present = async (title, message) => {
-          shown.push({ title, message });
-          return 'View Diff';
+        api.popup.present = async (title, message, buttons) => {
+          shown.push({ title, message, buttons });
+          return buttons.find((b) => b.title === 'View Diff');
         };
         try {
           await vscode.commands.executeCommand('blameAnnotate.showCommit', document.uri.toString(), 3);
@@ -308,8 +315,8 @@ export async function run(): Promise<void> {
           await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
           await open(APP);
         } finally {
-          api.popup.present = async (title, message) => {
-            shown.push({ title, message });
+          api.popup.present = async (title, message, buttons) => {
+            shown.push({ title, message, buttons });
             return undefined;
           };
         }

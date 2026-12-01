@@ -4,12 +4,19 @@ import { commitMessage } from '../git/gitCommands';
 import type { AnnotationController } from './annotationController';
 import { showCommitDiff } from './commitDiff';
 
-const COPY_HASH = 'Copy Hash';
-const COPY_MESSAGE = 'Copy Message';
-const VIEW_DIFF = 'View Diff';
+const COPY_HASH: vscode.MessageItem = { title: 'Copy Hash' };
+const COPY_MESSAGE: vscode.MessageItem = { title: 'Copy Message' };
+const VIEW_DIFF: vscode.MessageItem = { title: 'View Diff' };
+/** Replaces the Cancel button VS Code adds to modal dialogs; Escape picks it too. */
+const CLOSE: vscode.MessageItem = { title: 'Close', isCloseAffordance: true };
+export const POPUP_BUTTONS: readonly vscode.MessageItem[] = [COPY_HASH, COPY_MESSAGE, VIEW_DIFF, CLOSE];
 
 /** Shows the popup and resolves with the button pressed, if any. */
-export type Present = (title: string, message: string, buttons: readonly string[]) => Thenable<string | undefined>;
+export type Present = (
+  title: string,
+  message: string,
+  buttons: readonly vscode.MessageItem[],
+) => Thenable<vscode.MessageItem | undefined>;
 
 /** A modal dialog whose `detail` is the message: VS Code shows it as plain text, line breaks kept. */
 const modalDialog: Present = (title, message, buttons) =>
@@ -46,7 +53,7 @@ export class CommitPopup {
       }
       this.messages.set(commit.hash, message);
     }
-    const choice = await this.present(title(commit), message, [COPY_HASH, COPY_MESSAGE, VIEW_DIFF]);
+    const choice = await this.present(title(commit), message, POPUP_BUTTONS);
     if (choice === COPY_HASH) await vscode.env.clipboard.writeText(commit.hash);
     if (choice === COPY_MESSAGE) await vscode.env.clipboard.writeText(message);
     if (choice === VIEW_DIFF) await showCommitDiff(git, commit);
