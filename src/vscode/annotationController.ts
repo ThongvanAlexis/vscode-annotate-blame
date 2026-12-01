@@ -8,7 +8,7 @@ import type { Settings } from './settings';
 
 /** Wait after the last keystroke before asking git again. */
 const REFRESH_DELAY_MS = 600;
-const NBSP = ' ';
+const NBSP = '\u00a0';
 
 interface Annotation {
   readonly document: vscode.TextDocument;
