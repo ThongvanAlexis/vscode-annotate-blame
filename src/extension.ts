@@ -4,6 +4,7 @@ import { GitCommandError, GitNotFoundError } from './git/gitProcess';
 import { AnnotationController } from './vscode/annotationController';
 import { ContextKeys } from './vscode/contextKeys';
 import { GitLocator } from './vscode/gitLocator';
+import { MarginHoverProvider } from './vscode/marginHover';
 import { readSettings, SECTION } from './vscode/settings';
 
 /** Returned by `activate`; used by the integration tests. */
@@ -73,6 +74,7 @@ export function activate(context: vscode.ExtensionContext): BlameAnnotateApi {
     output,
     controller,
     contextKeys,
+    vscode.languages.registerHoverProvider({ scheme: 'file' }, new MarginHoverProvider(controller, () => settings)),
     vscode.commands.registerCommand('blameAnnotate.annotate', annotate),
     vscode.commands.registerCommand('blameAnnotate.disable', disable),
     vscode.workspace.onDidChangeConfiguration((event) => {

@@ -91,6 +91,11 @@
           "type": "boolean",
           "default": true,
           "description": "Write the author on every line. Turn off to write it only on the first line of each run of lines from the same commit."
+        },
+        "blameAnnotate.hoverTooltip": {
+          "type": "boolean",
+          "default": true,
+          "description": "When the mouse rests on the margin, show the short hash, author, date and first line of the message."
         }
       }
     },
