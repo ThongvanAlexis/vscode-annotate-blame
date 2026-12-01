@@ -164,23 +164,29 @@ export async function run(): Promise<void> {
       },
     ],
     [
-      'the mouse resting on a name highlights the lines of that commit',
+      "the mouse resting on code highlights every line of that line's commit, with no hover",
+      async () => {
+        const document = vscode.window.activeTextEditor!.document;
+        await restMouseOn((await drawn(7)).codePoint); // line 7: Bob's return
+        await waitFor('highlight of Bob', () => api.controller.highlightedCommit(document) === hashes[1]);
+        await sleep(400);
+        await shot('02-hover-code-bob');
+        const blameHover = await cdp.evaluate<boolean>(
+          `[...document.querySelectorAll('.monaco-hover')].some((h) => h.getBoundingClientRect().width > 0 && h.innerText.includes('Show commit message'))`,
+        );
+        assert.equal(blameHover, false, 'the blame hover must stay off the code');
+        await restMouseOn((await drawn(5)).codePoint); // line 5: Alice's def main
+        await waitFor('highlight moves', () => api.controller.highlightedCommit(document) === hashes[0]);
+      },
+    ],
+    [
+      'the mouse resting on a name highlights its commit too',
       async () => {
         const document = vscode.window.activeTextEditor!.document;
         await restMouseOn((await drawn(4)).marginPoint); // line 4: Bob's comment
         await waitFor('highlight of Bob', () => api.controller.highlightedCommit(document) === hashes[1]);
-        await sleep(400);
-        await shot('02-hover-bob');
         await restMouseOn((await drawn(2)).marginPoint); // line 2: Alice's last commit
         await waitFor('highlight moves', () => api.controller.highlightedCommit(document) === hashes[2]);
-      },
-    ],
-    [
-      'the mouse resting on code clears the highlight',
-      async () => {
-        const document = vscode.window.activeTextEditor!.document;
-        await restMouseOn((await drawn(5)).codePoint);
-        await waitFor('no highlight', () => api.controller.highlightedCommit(document) === undefined);
       },
     ],
     [

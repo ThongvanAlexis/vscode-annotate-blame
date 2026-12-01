@@ -2,12 +2,12 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { GitCommandError, GitNotFoundError } from './git/gitProcess';
 import { AnnotationController } from './vscode/annotationController';
+import { BlameHoverProvider, SHOW_COMMIT_COMMAND } from './vscode/blameHover';
 import { DIFF_SCHEME, RevisionContentProvider } from './vscode/commitDiff';
 import { CommitPopup } from './vscode/commitPopup';
 import { ContextKeys } from './vscode/contextKeys';
 import { GitLocator } from './vscode/gitLocator';
 import { MarginClicks } from './vscode/marginClicks';
-import { MarginHoverProvider, SHOW_COMMIT_COMMAND } from './vscode/marginHover';
 import { readSettings, SECTION } from './vscode/settings';
 
 /** Returned by `activate`; used by the integration tests. */
@@ -102,7 +102,7 @@ export function activate(context: vscode.ExtensionContext): BlameAnnotateApi {
     contextKeys,
     new MarginClicks(controller, openCommit),
     vscode.workspace.registerTextDocumentContentProvider(DIFF_SCHEME, new RevisionContentProvider()),
-    vscode.languages.registerHoverProvider({ scheme: 'file' }, new MarginHoverProvider(controller, () => settings)),
+    vscode.languages.registerHoverProvider({ scheme: 'file' }, new BlameHoverProvider(controller, () => settings)),
     vscode.commands.registerCommand('blameAnnotate.annotate', annotate),
     vscode.commands.registerCommand('blameAnnotate.disable', disable),
     vscode.commands.registerCommand(SHOW_COMMIT_COMMAND, showCommit),

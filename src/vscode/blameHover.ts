@@ -6,12 +6,13 @@ import type { Settings } from './settings';
 export const SHOW_COMMIT_COMMAND = 'blameAnnotate.showCommit';
 
 /**
- * VS Code has no mouse-over event for decorations. A hover provider is the closest thing: VS Code
- * asks it about the position under the mouse once the mouse has rested for `editor.hover.delay`.
- * The margin sits before the first character, so resting on it asks about column 0 of that line.
- * That is the signal used to highlight the lines of the commit; resting anywhere else clears it.
+ * VS Code has no mouse-over event for lines or decorations. A hover provider is the closest thing:
+ * VS Code asks it about the position under the mouse once the mouse has rested for
+ * `editor.hover.delay` on text. Resting anywhere on a line, code or margin, highlights every line of
+ * that line's commit. The margin sits before the first character, so resting on it asks about
+ * column 0: only there does the hover show the commit, to stay out of the way while reading code.
  */
-export class MarginHoverProvider implements vscode.HoverProvider {
+export class BlameHoverProvider implements vscode.HoverProvider {
   constructor(
     private readonly controller: AnnotationController,
     private readonly settings: () => Settings,
@@ -19,9 +20,9 @@ export class MarginHoverProvider implements vscode.HoverProvider {
 
   provideHover(document: vscode.TextDocument, position: vscode.Position): vscode.Hover | undefined {
     if (!this.controller.isAnnotated(document)) return undefined;
-    const commit = position.character === 0 ? this.controller.commitAt(document, position.line) : undefined;
+    const commit = this.controller.commitAt(document, position.line);
     this.controller.highlight(document, commit?.hash);
-    if (!commit || !this.settings().hoverTooltip) return undefined;
+    if (!commit || position.character !== 0 || !this.settings().hoverTooltip) return undefined;
     return new vscode.Hover(tooltip(commit, document.uri, position.line), new vscode.Range(position, position));
   }
 }
