@@ -12,7 +12,6 @@ import { readSettings, SECTION } from './vscode/settings';
 /** Returned by `activate`; used by the integration tests. */
 export interface BlameAnnotateApi {
   readonly controller: AnnotationController;
-  readonly contextKeys: ContextKeys;
   readonly popup: CommitPopup;
 }
 
@@ -111,7 +110,7 @@ export function activate(context: vscode.ExtensionContext): BlameAnnotateApi {
       controller.updateSettings(settings);
     }),
   );
-  return { controller, contextKeys, popup };
+  return { controller, popup };
 }
 
 export function deactivate(): void {}
