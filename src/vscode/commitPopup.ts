@@ -2,9 +2,11 @@ import * as vscode from 'vscode';
 import { type CommitInfo, fullDate, isUncommitted, shortHash } from '../core/blame';
 import { commitMessage } from '../git/gitCommands';
 import type { AnnotationController } from './annotationController';
+import { showCommitDiff } from './commitDiff';
 
 const COPY_HASH = 'Copy Hash';
 const COPY_MESSAGE = 'Copy Message';
+const VIEW_DIFF = 'View Diff';
 
 /** Shows the popup and resolves with the button pressed, if any. */
 export type Present = (title: string, message: string, buttons: readonly string[]) => Thenable<string | undefined>;
@@ -44,9 +46,10 @@ export class CommitPopup {
       }
       this.messages.set(commit.hash, message);
     }
-    const choice = await this.present(title(commit), message, [COPY_HASH, COPY_MESSAGE]);
+    const choice = await this.present(title(commit), message, [COPY_HASH, COPY_MESSAGE, VIEW_DIFF]);
     if (choice === COPY_HASH) await vscode.env.clipboard.writeText(commit.hash);
     if (choice === COPY_MESSAGE) await vscode.env.clipboard.writeText(message);
+    if (choice === VIEW_DIFF) await showCommitDiff(git, commit);
   }
 }
 

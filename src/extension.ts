@@ -2,6 +2,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { GitCommandError, GitNotFoundError } from './git/gitProcess';
 import { AnnotationController } from './vscode/annotationController';
+import { DIFF_SCHEME, RevisionContentProvider } from './vscode/commitDiff';
 import { CommitPopup } from './vscode/commitPopup';
 import { ContextKeys } from './vscode/contextKeys';
 import { GitLocator } from './vscode/gitLocator';
@@ -100,6 +101,7 @@ export function activate(context: vscode.ExtensionContext): BlameAnnotateApi {
     controller,
     contextKeys,
     new MarginClicks(controller, openCommit),
+    vscode.workspace.registerTextDocumentContentProvider(DIFF_SCHEME, new RevisionContentProvider()),
     vscode.languages.registerHoverProvider({ scheme: 'file' }, new MarginHoverProvider(controller, () => settings)),
     vscode.commands.registerCommand('blameAnnotate.annotate', annotate),
     vscode.commands.registerCommand('blameAnnotate.disable', disable),

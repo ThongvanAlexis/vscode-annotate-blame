@@ -272,12 +272,41 @@ export async function run(): Promise<void> {
         const count = shown.length;
         await cdp.click((await drawn(3)).numberPoint, 1, 'right');
         const items = await menu();
-        await shot('05-line-number-menu');
+        await shot('04-line-number-menu');
         const show = items.find((i) => i.label === 'Show Commit Message');
         assert.ok(show, items.map((i) => i.label).join(', '));
         await choose(show);
         const popup = await nextPopup(count);
         assert.ok(popup?.title.includes(COMMITS[0]!.author), 'no popup for line 3');
+      },
+    ],
+    [
+      'View Diff in the popup opens the change of that commit to the file',
+      async () => {
+        const document = vscode.window.activeTextEditor!.document;
+        api.popup.present = async (title, message) => {
+          shown.push({ title, message });
+          return 'View Diff';
+        };
+        try {
+          await vscode.commands.executeCommand('blameAnnotate.showCommit', document.uri.toString(), 3);
+          const input = await waitFor('diff editor', () => {
+            const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+            return tab?.input instanceof vscode.TabInputTextDiff ? tab.input : undefined;
+          });
+          const text = async (uri: vscode.Uri): Promise<string> => (await vscode.workspace.openTextDocument(uri)).getText();
+          // Line 4 comes from Bob's commit: before it, Alice's first version; after it, Bob's.
+          assert.equal(await text(input.original), COMMITS[0]!.files[APP]);
+          assert.equal(await text(input.modified), COMMITS[1]!.files[APP]);
+          await shot('05-diff');
+          await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+          await open(APP);
+        } finally {
+          api.popup.present = async (title, message) => {
+            shown.push({ title, message });
+            return undefined;
+          };
+        }
       },
     ],
     [
