@@ -13,7 +13,7 @@ AnnotationController : un commit par ligne ──► marginLabels ──► déc
         ▲        │
         │        └── surbrillance (décoration isWholeLine) des lignes d'un commit
         │
-  ├─ MarginHoverProvider : souris posée en colonne 0 → surbrillance + infobulle
+  ├─ BlameHoverProvider : souris posée sur une ligne → surbrillance ; sur la marge → infobulle
   ├─ MarginClicks : changements de sélection → clic (surbrillance) ou double-clic (popup)
   └─ modifications du document → applyLineEdits tout de suite, git blame 600 ms plus tard
 ```
@@ -30,7 +30,7 @@ AnnotationController : un commit par ligne ──► marginLabels ──► déc
 | `src/git/gitCommands.ts` | blame, message, fichier à un commit, fichier suivi, racine du dépôt | non |
 | `src/vscode/gitLocator.ts` | git et dépôt d'un fichier via l'extension Git intégrée, avec repli | oui |
 | `src/vscode/annotationController.ts` | état de chaque document annoté, dessin de la marge et de la surbrillance, rafraîchissement | oui |
-| `src/vscode/marginHover.ts` | survol de la marge : surbrillance et infobulle | oui |
+| `src/vscode/blameHover.ts` | survol d'une ligne : surbrillance ; infobulle sur la marge | oui |
 | `src/vscode/marginClicks.ts` | clic et double-clic sur la marge | oui |
 | `src/vscode/commitPopup.ts` | popup modale du commit, cache des messages | oui |
 | `src/vscode/commitDiff.ts` | « View Diff » : documents `blame-annotate:` lus par `git show` | oui |

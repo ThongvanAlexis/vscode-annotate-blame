@@ -19,19 +19,24 @@ des images. La marge est donc une décoration `before` posée en colonne 0 de ch
   défaut qui renvoient à des couleurs existantes (`editorLineNumber.foreground`…).
 - Seule la première ligne de `contentText` est utilisée ; VS Code échappe `'` et `\`.
 
-## Survol d'un nom : fonctionne
+## Survol d'une ligne : fonctionne
 
-Il n'y a pas d'événement « souris sur une décoration ». Un `HoverProvider` est appelé quand la souris
-s'arrête sur une position, après `editor.hover.delay`. **Vérifié** : la souris posée sur le texte de
-la marge demande l'infobulle de la **colonne 0** de cette ligne. Le fournisseur s'en sert comme
-signal pour poser la surbrillance, et renvoie l'infobulle (ou rien, si le réglage l'éteint). Posée
-ailleurs, la souris demande une autre colonne, et la surbrillance s'efface.
+Il n'y a pas d'événement « souris sur une ligne » ni « souris sur une décoration ». Un
+`HoverProvider` est appelé quand la souris s'arrête sur une position, après `editor.hover.delay`.
+Le fournisseur s'en sert comme signal : la souris posée n'importe où sur une ligne, code ou marge,
+surligne toutes les lignes du commit de cette ligne (choix de l'utilisateur : au départ, seule la
+marge réagissait). **Vérifié** : la souris posée sur le texte de la marge demande l'infobulle de la
+**colonne 0** de cette ligne. L'infobulle du commit n'est renvoyée que là, pour ne pas s'ouvrir à
+chaque survol du code.
 
 Limites :
 
-- pas d'événement « la souris sort » ;
+- pas d'événement « la souris sort » : hors de l'éditeur, la surbrillance reste ;
 - rien avant le délai de survol ;
-- la colonne 0 est aussi celle du premier caractère d'une ligne non indentée.
+- rien dans le vide après la fin d'une ligne : VS Code n'y demande pas d'infobulle, sauf tout près
+  du dernier caractère ;
+- la colonne 0 est aussi celle du premier caractère d'une ligne non indentée : l'infobulle y
+  apparaît aussi.
 
 ## Double-clic sur un nom : fonctionne, sauf sur certaines lignes
 
@@ -91,6 +96,8 @@ snippet, renommage, aperçu des références, éditeur intégré et **notificati
     et son texte se sélectionne.
 - Une extension ne peut pas choisir le style. D'où les boutons **Copy Message** et **Copy Hash**, et
   le conseil du README.
+- Sans bouton marqué `isCloseAffordance`, VS Code ajoute un bouton « Cancel ». La popup passe donc un
+  bouton **Close** avec `isCloseAffordance: true` : il remplace « Cancel », et `Échap` le choisit.
 - Pendant les tests d'extension, VS Code **refuse d'afficher les dialogues** (« DialogService:
   refused to show dialog in tests »). Les tests remplacent donc l'affichage (`CommitPopup.present`)
   et vérifient ce qui aurait été montré.

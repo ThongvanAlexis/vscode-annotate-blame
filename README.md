@@ -33,7 +33,8 @@ VSIX…**, puis choisir `blame-annotate.vsix` (créé par `npm run package`).
 | Action | Effet |
 | --- | --- |
 | Clic droit dans le code ou sur les numéros de ligne → **Annotate with Git Blame** | affiche la marge (fichier suivi par git seulement) |
-| Souris posée sur un nom de la marge | surligne toutes les lignes de ce commit, avec une infobulle : hash court, auteur, date, première ligne du message |
+| Souris posée sur une ligne, code ou marge | surligne toutes les lignes du commit de cette ligne |
+| Souris posée sur un nom de la marge | en plus, infobulle : hash court, auteur, date, première ligne du message |
 | Clic sur un nom | surligne aussi les lignes de ce commit |
 | **Double-clic sur un nom** | popup du commit : hash court, auteur, date, puis le message complet tel qu'il a été écrit |
 | Clic droit → **Show Commit Message** | la même popup, pour la ligne cliquée (marche sur toutes les lignes) |
@@ -47,8 +48,8 @@ Les trois commandes existent aussi dans la palette (`Ctrl+Shift+P`, « Git Blame
 - **Lignes non commitées** (modifiées dans l'éditeur ou sur le disque) : « Not committed », en plus
   pâle. Une ligne tapée passe tout de suite en « Not committed » ; git est réinterrogé 0,6 s après la
   dernière frappe, à l'enregistrement et après un commit ou un checkout.
-- **La popup** a trois boutons : **Copy Hash** (hash complet), **Copy Message**, **View Diff** (ce que
-  ce commit a changé dans ce fichier).
+- **La popup** a quatre boutons : **Copy Hash** (hash complet), **Copy Message**, **View Diff** (ce
+  que ce commit a changé dans ce fichier) et **Close** (`Échap` ferme aussi).
 - **Propre à chaque fichier** : annoter un fichier n'annote pas les autres. Le même fichier ouvert
   dans deux éditeurs côte à côte est annoté dans les deux.
 - **Échap** sert d'abord à ce qu'il fait déjà dans VS Code : fermer une infobulle, une notification,
@@ -76,21 +77,25 @@ VS Code ne donne aux extensions **ni événement de survol, ni événement de do
 décoration. Les deux ont été vérifiés dans un vrai VS Code 1.148 avant le reste (détails dans
 `docs/01-vscode-api.md`).
 
-- **Survol : fait comme demandé.** Il passe par le mécanisme des infobulles, donc il ne réagit
-  qu'après le délai `editor.hover.delay` (300 ms par défaut). Il n'existe pas d'événement « la
-  souris sort » : la surbrillance s'efface quand la souris se pose sur le code ou sur une autre
-  ligne, ou quand le curseur bouge. Poser la souris sur le premier caractère d'une ligne de code non
-  indentée compte comme poser la souris sur la marge.
+- **Survol : fait, sur le code comme sur la marge.** Il passe par le mécanisme des infobulles, donc
+  il ne réagit qu'après le délai `editor.hover.delay` (300 ms par défaut), et seulement quand la
+  souris s'arrête sur du texte. Il n'existe pas d'événement « la souris sort » : dans le vide après
+  la fin d'une ligne, ou hors de l'éditeur, la surbrillance reste sur la dernière ligne survolée.
+  Elle s'efface quand le curseur bouge. L'infobulle apparaît aussi sur le premier caractère d'une
+  ligne de code non indentée, que VS Code ne distingue pas de la marge.
 - **Double-clic : fait, sauf sur deux sortes de lignes.** Il ne marche pas sur les **lignes vides**
   ni sur les lignes qui **commencent par un signe** (`#`, `@`, `)`, `}`, `"""`…). VS Code ne signale
   alors rien à l'extension. **Repli retenu** : sur toutes les lignes, clic droit → **Show Commit
   Message**, ou le lien **Show commit message** de l'infobulle.
 - **Popup : boîte modale de VS Code.** Le message s'affiche en texte brut, retours à la ligne
-  respectés, sans interprétation Markdown. Avec le réglage par défaut de Windows
-  (`window.dialogStyle: native`), la boîte est celle de Windows : elle ne défile pas, et son texte ne
-  se sélectionne pas à la souris. Les boutons **Copy Message** et **Copy Hash** sont là pour ça. Pour
-  une boîte qui défile et dont le texte se sélectionne, mettre `"window.dialogStyle": "custom"` dans
-  les réglages de VS Code. Ce réglage change tous les dialogues de VS Code.
+  respectés, sans interprétation Markdown. Son aspect dépend d'un réglage de VS Code qu'une extension
+  ne peut pas choisir :
+  - par défaut sous Windows (`window.dialogStyle: native`), c'est une boîte de Windows : elle ne
+    défile pas, et son texte ne se sélectionne pas à la souris. Les boutons **Copy Message** et
+    **Copy Hash** sont là pour ça ;
+  - avec `"window.dialogStyle": "custom"` dans les réglages de VS Code, la boîte prend l'aspect de
+    VS Code et les couleurs du thème, défile, et son texte se sélectionne. Ce réglage change tous les
+    dialogues de VS Code.
 
 ## Développer
 
