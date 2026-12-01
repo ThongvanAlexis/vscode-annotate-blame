@@ -82,11 +82,17 @@ export function activate(context: vscode.ExtensionContext): BlameAnnotateApi {
     if (editor) controller.remove(editor.document);
   }
 
-  function showCommit(target: CommandTarget, line?: number): void {
+  function showCommit(target: CommandTarget, line?: unknown): void {
     const editor = resolveEditor(target);
     if (!editor || !controller.isAnnotated(editor.document)) return;
+    // Menus may pass more arguments than the target; only a number from the hover link is a line.
     const fromLineMenu = typeof target === 'object' && !(target instanceof vscode.Uri) ? target.lineNumber : undefined;
-    const lineNumber = line ?? (fromLineMenu !== undefined ? fromLineMenu - 1 : editor.selection.active.line);
+    const lineNumber =
+      typeof line === 'number'
+        ? line
+        : typeof fromLineMenu === 'number'
+          ? fromLineMenu - 1
+          : editor.selection.active.line;
     openCommit(editor.document, lineNumber);
   }
 
